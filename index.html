@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Campus Carpooling - clickable prototype</title>
+<style>
+:root{--ink:#1d2a30;--mut:#5f6f77;--line:#e3e8ea;--soft:#f3f6f6;--green:#14805a;--green2:#e3f3ec;--yel:#ffc42e;--red:#c23b32}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:#e8edee;min-height:100vh;display:flex;gap:56px;align-items:center;justify-content:center;padding:24px}
+body.shot{background:transparent;padding:0;display:block;min-height:0}
+body.shot aside{display:none}
+body.shot .phone{box-shadow:none}
+aside{width:250px}
+aside h1{font-size:24px;line-height:1.2;margin-bottom:8px}
+aside p{color:var(--mut);font-size:15px;margin-bottom:18px}
+aside button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:16px;padding:9px 14px;border-radius:9px;cursor:pointer;color:var(--ink)}
+aside button:hover{background:#dbe3e4}
+aside button.on{background:var(--ink);color:#fff}
+.phone{width:414px;height:868px;background:#0e1417;border-radius:58px;padding:12px;position:relative;box-shadow:0 30px 60px #1d2a3040;flex:none}
+.scr{width:390px;height:844px;background:#fff;border-radius:47px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.isl{position:absolute;top:11px;left:50%;width:108px;height:30px;margin-left:-54px;border-radius:16px;background:#0e1417;z-index:9}
+.stat{height:50px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:600;font-size:16px;z-index:5}
+.stat i{display:inline-block;width:25px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}
+.stat i:after{content:"";display:block;height:100%;width:80%;background:currentColor;border-radius:1px}
+.body{flex:1;overflow:auto;padding:10px 22px 18px;scrollbar-width:none;display:flex;flex-direction:column}
+.body::-webkit-scrollbar{display:none}
+h2{font-size:27px;line-height:1.15;letter-spacing:-.4px}
+.sub{color:var(--mut);font-size:16px;margin:6px 0 20px;line-height:1.4}
+label{font-size:14px;font-weight:600;display:block;margin:0 0 6px}
+.f{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:13px;padding:0 14px;height:52px;margin-bottom:14px;font-size:16px;background:#fff}
+.f svg{color:var(--mut);flex:none}
+.f input{border:0;outline:0;font:inherit;width:100%;color:inherit;background:none}
+.f.bad{border-color:var(--red)}
+.err{color:var(--red);font-size:14px;margin:-6px 0 12px}
+.ok{color:var(--green);font-size:14px;margin:-6px 0 12px}
+.btn{border:0;font:inherit;font-weight:600;font-size:17px;height:54px;border-radius:14px;background:var(--green);color:#fff;width:100%;cursor:pointer;flex:none}
+.btn.o{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.y{background:var(--yel);color:var(--ink)}
+.row .btn{flex:1 1 0;min-width:0}
+.btn.s{height:44px;font-size:15px;border-radius:11px}
+.row{display:flex;gap:12px;align-items:center}
+.sp{justify-content:space-between}
+.g{flex:1;min-width:0}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:16px;flex:none}
+.card{border:1.5px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;background:#fff}
+.mut{color:var(--mut);font-size:14px}
+.b{font-weight:600}
+.tag{font-size:13px;font-weight:600;border-radius:8px;padding:4px 9px;background:var(--green2);color:#0d6143;white-space:nowrap}
+.tag.y{background:#fff0c9;color:#6f4e00}.tag.r{background:#fbe5e3;color:#98271f}
+.star{color:#b97f00;font-weight:600;font-size:14px}
+.route{display:grid;grid-template-columns:16px 1fr auto;gap:7px 10px;font-size:15px;align-items:center;margin:12px 0}
+.dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--green)}
+.dot.e{border-radius:3px;border-color:var(--ink);background:var(--ink)}
+.tabs{height:80px;flex:none;border-top:1px solid var(--line);display:flex;padding:9px 12px 0;background:#fff}
+.tabs button{flex:1;border:0;background:none;font:inherit;font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tabs .on{color:var(--green);font-weight:600}
+.map{position:relative;flex:none;background:#e9eee9;overflow:hidden}
+.map svg.m{display:block;width:100%;height:100%}
+.hd{display:flex;align-items:center;gap:12px;padding:6px 20px 12px;border-bottom:1px solid var(--line);flex:none}
+.msg{max-width:78%;padding:11px 15px;border-radius:19px;font-size:16px;line-height:1.35;margin-bottom:9px;background:var(--soft);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--green);color:#fff;align-self:flex-end;border-radius:19px;border-bottom-right-radius:6px}
+.step{width:40px;height:40px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:21px;cursor:pointer;color:var(--ink)}
+.stars{display:flex;gap:7px;justify-content:center;margin:18px 0}
+.stars button{border:0;background:none;cursor:pointer;color:#d9dfe1;padding:0}
+.stars .on{color:var(--yel)}
+.code{display:flex;gap:9px;margin:6px 0 22px}
+.code span{flex:1;height:60px;border:1.5px solid var(--green);border-radius:13px;display:grid;place-items:center;font-size:25px;font-weight:600}
+.wa{background:#ece5dd;flex:1;padding:14px 14px;display:flex;flex-direction:column;gap:9px}
+.wa div{background:#fff;border-radius:11px;padding:8px 12px;font-size:16px;line-height:1.35;max-width:84%;align-self:flex-start}
+.wa div.me{align-self:flex-end;background:#dcf8c6}
+.wa b{display:block;font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffc42e;outline-offset:2px}
+@media(max-width:760px){aside{display:none}body{padding:0}}
+</style>
+</head>
+<body>
+<aside><h1>Smart Campus Carpooling</h1><p>Clickable prototype. Use the phone, or jump to a screen. All people and rides are sample data.</p><nav id="nav"></nav></aside>
+<main class="phone"><div class="isl"></div><div class="scr" id="scr"></div></main>
+<script>
+const P={
+home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/>',
+msg:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3.5A8 8 0 1 1 21 12z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+pin:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+car:'<path d="M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M4 11h16"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',back:'<path d="m15 5-7 7 7 7"/>',shield:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const star=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.6 7 .8-5.200 4.900 1.400 7.100L12 17.900 5.800 21.400l1.400-7.100L2 9.400l7-.8z"/></svg>`;
+const av=(t,c)=>`<div class="av" style="background:${c}">${t}</div>`;
+const map=h=>`<div class="map" style="height:${h}px"><svg class="m" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">
+<rect width="390" height="300" fill="#eceff0"/><path d="M0 190 80 170l50 60-40 70H0zM250 20l80-20h60v70l-90 20z" fill="#cfe6cf"/><path d="M300 300c-10-50 40-70 90-80v80z" fill="#b9dcea"/>
+<g fill="#dfe4e6"><rect x="24" y="40" width="46" height="34"/><rect x="82" y="34" width="30" height="44"/><rect x="30" y="98" width="62" height="32"/><rect x="152" y="24" width="52" height="40"/><rect x="150" y="150" width="44" height="36"/><rect x="208" y="146" width="34" height="44"/><rect x="160" y="222" width="58" height="36"/><rect x="262" y="128" width="40" height="30"/><rect x="318" y="118" width="46" height="42"/><rect x="236" y="216" width="42" height="40"/></g>
+<g stroke="#fff" fill="none" stroke-linecap="round"><path d="M-10 90 130 86 260 104 400 92" stroke-width="13"/><path d="M130-10 128 86 138 200 120 310" stroke-width="13"/><path d="M-10 160 138 146 250 200 400 180" stroke-width="10"/><path d="M226-10 236 102 250 200 236 310" stroke-width="10"/><path d="M10-10 20 310M320-10 312 310M-10 20 400 12M-10 280 400 270" stroke-width="6"/></g>
+<path d="M62 262 C90 250 126 236 136 200 L130 90 Q180 92 236 102 L316 98 L330 54" fill="none" stroke="#0c5a3f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 262 C90 250 126 236 136 200 L130 90 Q180 92 236 102 L316 98 L330 54" fill="none" stroke="#1fa674" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="62" cy="262" r="10" fill="#fff" stroke="#14805a" stroke-width="6"/><path d="M330 56s17-19 17-32a17 17 0 0 0-34 0c0 13 17 32 17 32z" fill="#1d2a30"/><circle cx="330" cy="24" r="6.500" fill="#ffc42e"/>
+<g transform="translate(131 138)"><circle r="16" fill="#ffc42e" stroke="#fff" stroke-width="3"/><g transform="translate(-9 -9) scale(.75)" fill="none" stroke="#1d2a30" stroke-width="2.400" stroke-linejoin="round">${P.car}</g></g></svg></div>`;
+const tabs=a=>`<div class="tabs">${[['search','search','Find'],['post','car','Offer'],['chat','msg','Chat'],['requests','user','My rides']].map(([k,i,t])=>`<button class="${a==k?'on':''}" data-go="${k}">${ic(i,25)}${t}</button>`).join('')}</div>`;
+const stat='<div class="stat"><span>7:42</span><i></i></div>';
+const route=(a,b,t1,t2)=>`<div class="route"><span class="dot"></span><span>${a}</span><span class="b">${t1}</span><span class="dot e"></span><span>${b}</span><span class="b">${t2}</span></div>`;
+const S={seats:3,acc:{},stars:4,offer:3,sent:{},susp:false,msgs:[['','Hi Sara, I can pick you up at 7:30.'],['me','Great, where should I wait?'],['','Next to the pharmacy at 7th Circle.'],['me','Perfect. See you there!'],['','I am 5 minutes away.']]};
+const people=[['AK','Ahmad K.','#2b6c8f',4.9,'7:30','8:05',2,'96% match'],['LH','Lina H.','#8a4f7d',4.7,'7:40','8:15',1,'91% match'],['OS','Omar S.','#a0602a',4.5,'7:50','8:25',3,'84% match']];
+const V={
+register:()=>stat+`<div class="body"><div style="width:62px;height:62px;border-radius:18px;background:var(--yel);display:grid;place-items:center;margin:14px 0 20px">${ic('car',36)}</div><h2>Create your account</h2><p class="sub">Only university students and staff can join.</p>
+<label for="n">Full name</label><div class="f">${ic('user')}<input id="n" value="Sara Ali"></div><label for="e">University email</label><div class="f" id="ef">${ic('mail')}<input id="e" value="sara@university.edu"></div><p class="ok" id="em">University email accepted</p>
+<label for="p">Password</label><div class="f">${ic('lock')}<input id="p" type="password" value="prototype"></div><div style="flex:1"></div><button class="btn" id="reg">Create account</button><p class="mut" style="text-align:center;margin-top:14px">We will send a code to your email</p></div>`,
+verify:()=>stat+`<div class="body"><div style="width:62px;height:62px;border-radius:50%;background:var(--green2);color:var(--green);display:grid;place-items:center;margin:34px 0 20px">${ic('mail',32)}</div><h2>Check your email</h2><p class="sub">Enter the code we sent to<br><b>sara@university.edu</b></p><div class="code"><span>4</span><span>8</span><span>1</span><span>7</span><span>2</span><span>6</span></div><button class="btn" data-go="search">Verify account</button><p class="mut" style="margin-top:18px">Your account stays inactive until you verify it.</p></div>`,
+search:()=>stat+map(268)+`<div class="body" style="margin-top:-26px;background:#fff;border-radius:26px 26px 0 0;z-index:2;padding-top:22px"><h2 style="margin-bottom:16px">Find a ride</h2><div class="f">${ic('pin')}<input aria-label="From" value="7th Circle"></div><div class="f">${ic('home')}<input aria-label="To" value="Campus, Main Gate"></div><div class="row"><div class="f g">${ic('cal')}Sunday</div><div class="f g">${ic('clock')}7:30 AM</div></div><div style="flex:1"></div><button class="btn" data-go="matches">Search rides</button></div>`+tabs('search'),
+matches:()=>stat+`<div class="hd"><button class="step" style="border:0" aria-label="Back" data-go="search">${ic('back')}</button><div><div class="b" style="font-size:19px">3 rides match</div><div class="mut">7th Circle to Campus, Sunday 7:30</div></div></div><div class="body">${people.map((p,i)=>`<div class="card"><div class="row">${av(p[0],p[2])}<div class="g"><div class="b">${p[1]}</div><div class="star">${star(13)} ${p[3]} <span class="mut">Verified</span></div></div><span class="tag">${p[7]}</span></div>${route('7th Circle','Main Gate',p[4],p[5])}<div class="row sp"><span class="mut">${p[6]} seat${p[6]>1?'s':''} free</span><button class="btn s ${S.sent[i]?'y':''}" style="flex:0 0 138px" data-req="${i}">${S.sent[i]?'Request sent':'Request seat'}</button></div></div>`).join('')}</div>`+tabs('search'),
+chat:()=>stat+`<div class="hd">${av('AK','#2b6c8f')}<div class="g"><div class="b" style="font-size:18px">Ahmad K.</div><div class="mut">Ride confirmed, Sunday 7:30</div></div><span class="tag">Matched</span></div>`+map(158)+`<div class="body" id="ms">${S.msgs.map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join('')}</div><form class="row" id="cf" style="padding:8px 16px 12px"><div class="f g" style="margin:0"><input id="ci" aria-label="Message" placeholder="Write a message"></div><button class="btn" aria-label="Send" style="flex:0 0 52px;height:52px;display:grid;place-items:center">${ic('send')}</button></form>`+tabs('chat'),
+post:()=>stat+`<div class="body"><h2>Offer a ride</h2><p class="sub">Share your empty seats.</p><label>From</label><div class="f">${ic('pin')}<input aria-label="From" value="Khalda"></div><label>To</label><div class="f">${ic('home')}<input aria-label="To" value="Campus, Main Gate"></div><div class="row"><div class="g"><label>Date</label><div class="f">${ic('cal')}Sunday</div></div><div class="g"><label>Time</label><div class="f">${ic('clock')}7:30 AM</div></div></div><label>Empty seats</label><div class="card row sp"><button class="step" data-s="-1" aria-label="Less">-</button><span style="font-size:27px;font-weight:600">${S.offer}</span><button class="step" data-s="1" aria-label="More">+</button></div><div style="flex:1"></div><button class="btn y" data-go="requests">Post ride</button></div>`+tabs('post'),
+requests:()=>stat+`<div class="body"><h2>My ride</h2><div class="card" style="margin-top:16px;background:var(--soft)"><div class="row sp"><span class="b">Sunday, 7:30 AM</span><span class="tag y">${S.seats} seats left</span></div>${route('Khalda','Campus, Main Gate','7:30','8:00')}</div><div class="b" style="margin:8px 0 12px;font-size:18px">Requests to join</div>${[['SA','Sara Ali','#14805a',4.8],['RM','Rami M.','#5b5ea6',4.6]].map((p,i)=>`<div class="card"><div class="row">${av(p[0],p[2])}<div class="g"><div class="b">${p[1]}</div><div class="star">${star(13)} ${p[3]} <span class="mut">Verified</span></div></div>${S.acc[i]?`<span class="tag ${S.acc[i]=='Accepted'?'':'r'}">${S.acc[i]}</span>`:''}</div>${S.acc[i]?'':`<div class="row" style="margin-top:13px"><button class="btn s o" data-a="${i}" data-v="Rejected">Reject</button><button class="btn s" data-a="${i}" data-v="Accepted">Accept</button></div>`}</div>`).join('')}</div>`+tabs('requests'),
+rate:()=>stat+`<div class="body" style="text-align:center"><div style="margin:36px auto 16px"><div class="av" style="width:92px;height:92px;font-size:31px;background:#2b6c8f">AK</div></div><h2>How was your ride?</h2><p class="sub" style="margin-bottom:0">With Ahmad K., Sunday 7:30 AM</p><div class="stars">${[1,2,3,4,5].map(i=>`<button class="${i<=S.stars?'on':''}" data-st="${i}" aria-label="${i} stars">${star(48)}</button>`).join('')}</div><div class="card" style="text-align:left;min-height:112px;font-size:16px;line-height:1.4">On time, friendly and a safe driver.</div><div style="flex:1"></div><button class="btn" data-go="search">Send rating</button><button class="btn o" style="margin-top:12px;color:var(--red)">Report a problem</button></div>`,
+admin:()=>stat+`<div class="body"><h2>Admin</h2><p class="sub" style="margin-bottom:16px">Users, rides and reports</p><div class="row" style="margin-bottom:18px">${[['248','Users'],['36','Rides today'],['2','Reports']].map(x=>`<div class="card g" style="margin:0;padding:13px"><div style="font-size:25px;font-weight:600">${x[0]}</div><div class="mut">${x[1]}</div></div>`).join('')}</div><div class="b" style="margin-bottom:12px;font-size:18px">Open reports</div><div class="card"><div class="row sp"><span class="b">Unsafe driving</span><span class="tag r">High</span></div><p class="mut" style="margin:7px 0 13px;font-size:15px">Reported user: Driver 114</p><div class="row"><button class="btn s o">Review</button><button class="btn s" style="background:${S.susp?'#5f6f77':'var(--red)'}" id="su">${S.susp?'Suspended':'Suspend'}</button></div></div><div class="card"><div class="row sp"><span class="b">Did not arrive</span><span class="tag y">Medium</span></div><p class="mut" style="margin:7px 0 13px;font-size:15px">Reported user: Driver 087</p><div class="row"><button class="btn s o">Review</button><button class="btn s o">Close</button></div></div><div class="row mut" style="margin-top:4px">${ic('shield',20)}Every admin action is recorded</div></div>`,
+group:()=>`<div style="background:#075e54;color:#fff">${stat}<div class="hd" style="border:0">${av('G','#7fa59f')}<div><div class="b" style="font-size:18px">Campus rides group</div><div style="font-size:14px">214 members</div></div></div></div><div class="wa"><div><b style="color:#8a4f7d">Member 1</b>Anyone going to campus tomorrow?</div><div><b style="color:#2b6c8f">Member 2</b>What time?</div><div><b style="color:#a0602a">Member 3</b>I need a ride from Khalda please</div><div class="me">Is there a seat for Sunday 7:30?</div><div><b style="color:#5b5ea6">Member 4</b>Call me 07X XXX XXXX</div><div><b style="color:#8a4f7d">Member 1</b>Who is this driver? Does anyone know them?</div><div><b style="color:#2b6c8f">Member 2</b>Sorry, the car is full now</div><div class="me">Anyone else? Please...</div></div>`};
+const names={register:'Register',verify:'Verify email',search:'Find a ride',matches:'Matched rides',chat:'Chat',post:'Offer a ride',requests:'Accept or reject',rate:'Rate the ride',admin:'Admin'};
+let cur='register';const $=s=>document.querySelector(s);
+function go(k){cur=k;$('#scr').innerHTML=V[k]();$('#nav').innerHTML=Object.entries(names).map(([a,b])=>`<button class="${a==k?'on':''}" data-go="${a}">${b}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.go)go(d.go);else if(d.req){S.sent[d.req]=1;go('matches')}else if(d.a){S.acc[d.a]=d.v;if(d.v=='Accepted')S.seats--;go('requests')}
+else if(d.s){S.offer=Math.max(1,Math.min(6,S.offer+ +d.s));S.seats=S.offer;S.acc={};go('post')}else if(d.st){S.stars=+d.st;go('rate')}else if(b.id=='su'){S.susp=!S.susp;go('admin')}
+else if(b.id=='reg'){if(chk())go('verify')}});
+function chk(){const ok=/^[^@\s]+@university\.edu$/i.test($('#e').value.trim());$('#ef').classList.toggle('bad',!ok);$('#em').className=ok?'ok':'err';$('#em').textContent=ok?'University email accepted':'Please use your university email';return ok}
+document.addEventListener('input',e=>{if(e.target.id=='e')chk()});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){S.msgs.push(['me',v.replace(/[<>&]/g,'')]);go('chat');$('#ms').scrollTop=9999}});
+const h=location.hash.match(/shot=(\w+)/);if(h){document.body.className='shot';go(h[1])}else{go('register');const fit=()=>{$('.phone').style.zoom=Math.min(1,(innerHeight-40)/868)};fit();addEventListener('resize',fit)}
+</script>
+</body>
+</html>
